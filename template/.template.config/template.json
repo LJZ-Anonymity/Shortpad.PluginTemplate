@@ -1,7 +1,7 @@
 {
   "$schema": "http://json.schemastore.org/template",
   "author": "Shortpad",
-  "classifications": ["Shortpad", "Plugin", "Windows"],
+  "classifications": ["Shortpad", "Plugin", "Cross-platform"],
   "identity": "Shortpad.PluginTemplate",
   "name": "Shortpad 插件",
   "shortName": "shortpad-plugin",
@@ -13,6 +13,16 @@
       "datatype": "string",
       "defaultValue": "com.example.sampleplugin",
       "replaces": "com.example.sampleplugin"
+    },
+    "platform": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "portable",
+      "choices": [
+        { "choice": "portable", "description": "Portable .NET plugin" },
+        { "choice": "windows", "description": "Windows plugin with WPF" }
+      ],
+      "replaces": "portable"
     },
     "pluginAuthor": {
       "type": "parameter",

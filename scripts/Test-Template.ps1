@@ -13,8 +13,25 @@ try {
     $source = Get-Content -LiteralPath (Join-Path $project 'src/TestPlugin/TestPluginModule.cs') -Raw
     if (!$source.Contains('com.example.testplugin') -or !$source.Contains('Test Author') -or
         $source.Contains('com.example.sampleplugin')) { throw 'Template substitution failed.' }
-    & dotnet build (Join-Path $project 'src/TestPlugin/TestPlugin.csproj') -c Release "-p:NuGetAudit=false"
+    $portableProject = Join-Path $project 'src/TestPlugin/TestPlugin.csproj'
+    $framework = & dotnet msbuild $portableProject -getProperty:TargetFramework
+    if ($LASTEXITCODE -ne 0 -or $framework.Trim() -ne 'net10.0') { throw 'Portable framework mismatch.' }
+    & dotnet build $portableProject -c Release "-p:NuGetAudit=false"
     if ($LASTEXITCODE -ne 0) { throw 'Generated plugin build failed.' }
+    $windows = Join-Path $work 'windows'
+    & dotnet new shortpad-plugin -n WindowsPlugin --platform windows -o $windows --debug:custom-hive $hive
+    if ($LASTEXITCODE -ne 0) { throw 'Windows template generation failed.' }
+    $windowsProject = Join-Path $windows 'src/WindowsPlugin/WindowsPlugin.csproj'
+    $framework = & dotnet msbuild $windowsProject -getProperty:TargetFramework
+    if ($LASTEXITCODE -ne 0 -or $framework.Trim() -ne 'net10.0-windows10.0.17763.0') {
+        throw 'Windows framework mismatch.'
+    }
+    $wpf = & dotnet msbuild $windowsProject -getProperty:UseWPF
+    if ($LASTEXITCODE -ne 0 -or $wpf.Trim() -ne 'true') { throw 'Windows WPF setting mismatch.' }
+    if ($IsWindows) {
+        & dotnet build $windowsProject -c Release "-p:NuGetAudit=false"
+        if ($LASTEXITCODE -ne 0) { throw 'Windows plugin build failed.' }
+    }
 } finally {
     $resolved = (Resolve-Path -LiteralPath $work).Path
     if ([System.IO.Path]::GetDirectoryName($resolved) -ne $artifacts -or

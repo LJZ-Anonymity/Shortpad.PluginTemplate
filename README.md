@@ -1,10 +1,10 @@
 # Shortpad 插件模板
 
-独立的 .NET 模板仓库，面向 Windows、.NET 10 和 Shortpad 插件协议 5。附带可编译的插件、可选菜单和静态清单。
+独立的 .NET 模板仓库，面向 .NET 10 和 Shortpad 插件协议 5。默认生成不依赖 Windows 的插件，附带可选菜单和静态清单。
 
 ## 使用
 
-在仓库根目录运行 PowerShell 7。需要 Windows 和 .NET 10 SDK。
+在仓库根目录运行 PowerShell 7。需要 .NET 10 SDK。
 
 ```powershell
 dotnet new install ./template
@@ -13,6 +13,16 @@ dotnet build ./artifacts/MyPlugin/src/MyPlugin/MyPlugin.csproj -c Release
 ```
 
 生成目录包含 `src/MyPlugin` 和 `sdk/Shortpad.Contracts`。将构建输出中的插件 DLL 放入 Shortpad 的 Plugins 目录，再通过主程序添加插件动作。宿主提供自己的 Shortpad.Contracts 程序集，部署时无需复制模板 SDK DLL。
+
+默认目标为 `net10.0`。需要 WPF 或 Windows 专用 API 时，显式选择 Windows 模式。
+
+```powershell
+dotnet new shortpad-plugin -n MyWindowsPlugin --platform windows --pluginId com.example.mywindowsplugin -o ./artifacts/MyWindowsPlugin
+```
+
+Windows 模式使用 `net10.0-windows10.0.17763.0` 并启用 WPF。跨平台代码应避免直接使用 WPF、Win32 和固定 Windows 路径，平台专属实现可放在独立项目中。
+
+当前 Shortpad 主程序和插件宿主仍依赖 Windows。便携模板已经过现有 Windows 宿主验证，Linux 和 macOS 的宿主运行及分发需等待 Shortpad 对应平台实现。
 
 更新插件名称、描述、版本时，同时更新程序集上的 `PluginManifest` 和模块属性。Id 应保持稳定且在两个位置一致。可删除 `IPluginContextMenu` 实现，并将 `HasContextMenu` 改为 false。菜单显示需要主程序支持对应的宿主命令。
 
@@ -27,10 +37,10 @@ SDK 是从 Shortpad 的插件契约源文件复制的轻量编译快照。它使
 ./scripts/Sync-Sdk.ps1 -ShortpadRoot ../Shortpad -Check
 ```
 
-也可以用官方项目编译模板，检查源代码兼容性。
+目前官方契约项目仍以 Windows 为目标。可用 Windows 模式引用官方项目检查源代码兼容性。
 
 ```powershell
-dotnet build ./template/src/SamplePlugin/SamplePlugin.csproj -c Release "-p:ShortpadContractsProject=$((Resolve-Path ../Shortpad/Shortpad.Contracts/Shortpad.Contracts.csproj).Path)"
+dotnet build ./template/src/SamplePlugin/SamplePlugin.csproj -c Release "-p:PluginPlatform=Windows" "-p:ShortpadContractsProject=$((Resolve-Path ../Shortpad/Shortpad.Contracts/Shortpad.Contracts.csproj).Path)"
 ```
 
 模板仅包含插件开发所需的公共类型。使用额外契约类型时，请引用官方项目或同步并扩展快照。Shortpad 的验证宿主对外部程序集依赖及本机调用有额外限制。
@@ -41,7 +51,7 @@ dotnet build ./template/src/SamplePlugin/SamplePlugin.csproj -c Release "-p:Shor
 ./scripts/Test-Template.ps1
 ```
 
-测试使用独立的模板缓存，生成带自定义参数的项目并编译。需要 .NET 10 SDK 和 Windows Desktop targeting pack。
+测试使用独立的模板缓存，生成带自定义参数的项目并编译，同时检查 Windows 模式的目标框架和 WPF 设置。需要 .NET 10 SDK。宿主测试和官方项目编译目前需要 Windows。
 
 如需验证与实际宿主的二进制兼容性，可运行 `./scripts/Test-Host.ps1 -ShortpadRoot ../Shortpad`。此测试构建独立宿主，通过命名管道检查元数据、激活和菜单调用。
 
