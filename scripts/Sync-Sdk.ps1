@@ -11,6 +11,8 @@ $files = @(
     'Plugins/IPluginModule.cs',
     'Plugins/IPluginHostContext.cs',
     'Plugins/IPluginContextMenu.cs',
+    'Plugins/IPluginActions.cs',
+    'Plugins/IPluginInitialization.cs',
     'Plugins/PluginManifestAttribute.cs',
     'Models/ToastType.cs'
 )

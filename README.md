@@ -1,6 +1,6 @@
 # Shortpad 插件模板
 
-独立的 .NET 模板仓库，面向 .NET 10 和 Shortpad 插件协议 5。默认生成不依赖 Windows 的插件，附带可选菜单和静态清单。
+独立的 .NET 模板仓库，面向 .NET 10 和 Shortpad 插件协议 7。默认生成不依赖 Windows 的插件，附带可选菜单和静态清单。
 
 ## 使用
 
@@ -25,6 +25,8 @@ Windows 模式使用 `net10.0-windows10.0.17763.0` 并启用 WPF。跨平台代�
 当前 Shortpad 主程序和插件宿主仍依赖 Windows。便携模板已经过现有 Windows 宿主验证，Linux 和 macOS 的宿主运行及分发需等待 Shortpad 对应平台实现。
 
 更新插件名称、描述、版本时，同时更新程序集上的 `PluginManifest` 和模块属性。Id 应保持稳定且在两个位置一致。可删除 `IPluginContextMenu` 实现，并将 `HasContextMenu` 改为 false。菜单显示需要主程序支持对应的宿主命令。
+
+菜单和命名子动作需要宿主上下文时，实现 `IPluginInitialization`，并在 `InitializeAsync` 中保存上下文。该方法不能触发默认动作。使用此接口时，将清单和模块的最低宿主 API 版本设为 7。命名子动作可通过 `IPluginActions` 声明。
 
 ## SDK
 

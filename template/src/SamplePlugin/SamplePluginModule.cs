@@ -2,11 +2,11 @@ using Shortpad.Contracts.Models;
 using Shortpad.Contracts.Plugins;
 
 [assembly: PluginManifest("com.example.sampleplugin", "SamplePlugin", "1.0.0", "Template Author",
-    "A Shortpad plugin", 5)]
+    "A Shortpad plugin", 7)]
 
 namespace SamplePlugin;
 
-public sealed class SamplePluginModule : IPluginModule, IPluginContextMenu
+public sealed class SamplePluginModule : IPluginModule, IPluginContextMenu, IPluginInitialization
 {
     private IPluginHostContext? context;
 
@@ -18,7 +18,13 @@ public sealed class SamplePluginModule : IPluginModule, IPluginContextMenu
     public string Description => "A Shortpad plugin";
     public byte[] IconData => [];
     public bool HasContextMenu => true;
-    public int MinHostApiVersion => 5;
+    public int MinHostApiVersion => 7;
+
+    public Task InitializeAsync(IPluginHostContext host)
+    {
+        context = host;
+        return Task.CompletedTask;
+    }
 
     public Task ActivateAsync(IPluginHostContext host)
     {
