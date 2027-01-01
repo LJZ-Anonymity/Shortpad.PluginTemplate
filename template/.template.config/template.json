@@ -7,6 +7,7 @@
   "shortName": "shortpad-plugin",
   "sourceName": "SamplePlugin",
   "preferNameDirectory": true,
+  "sources": [{ "copyOnly": ["**/PluginTarget.cs"] }],
   "symbols": {
     "pluginId": {
       "type": "parameter",

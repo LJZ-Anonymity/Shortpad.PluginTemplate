@@ -11,4 +11,12 @@ public sealed class PluginManifestAttribute(
     public string Author { get; } = author;
     public string Description { get; } = description;
     public int MinHostApiVersion { get; } = minHostApiVersion;
+    /// <summary>逗号分隔的平台声明。旧清单默认为 Windows。</summary>
+    public string Platforms { get; } = "windows";
+
+    public PluginManifestAttribute(string id, string name, string version, string author, string description,
+        int minHostApiVersion, string platforms) : this(id, name, version, author, description, minHostApiVersion)
+    {
+        Platforms = platforms;
+    }
 }

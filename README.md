@@ -1,6 +1,6 @@
 # Shortpad 插件模板
 
-独立的 .NET 模板仓库，面向 .NET 10 和 Shortpad 插件协议 7。默认生成不依赖 Windows 的插件，附带可选菜单和静态清单。
+独立的 .NET 模板仓库，面向 .NET 10 和 Shortpad 插件协议 11。默认生成不依赖 Windows 的插件，附带可选菜单和静态清单。
 
 ## 使用
 
@@ -26,7 +26,13 @@ Windows 模式使用 `net10.0-windows10.0.17763.0` 并启用 WPF。跨平台代�
 
 更新插件名称、描述、版本时，同时更新程序集上的 `PluginManifest` 和模块属性。Id 应保持稳定且在两个位置一致。可删除 `IPluginContextMenu` 实现，并将 `HasContextMenu` 改为 false。菜单显示需要主程序支持对应的宿主命令。
 
+清单第七个参数声明支持的平台。模板根据 `PluginPlatform` 自动选择 `portable` 或 `windows`。自定义实现也可使用 `windows,linux` 等逗号分隔组合。发布市场索引时，`platforms` 必须与清单一致，`minHostApi` 至少为 10。六参数旧清单按 Windows 处理，跨平台插件需要补充声明并重新发布。
+
+预发布版本可在清单中写完整版本，例如 `1.2.0-beta.1`。模块的 `Version` 属性使用对应数字版本 `1.2.0`，市场以清单的完整版本区分预发布与正式版。
+
 菜单和命名子动作需要宿主上下文时，实现 `IPluginInitialization`，并在 `InitializeAsync` 中保存上下文。该方法不能触发默认动作。使用此接口时，将清单和模块的最低宿主 API 版本设为 7。命名子动作可通过 `IPluginActions` 声明。
+
+只需执行一次的插件可实现 `IPluginTransientActivation`，并将清单和模块的最低宿主 API 版本设为 11。`ActivateAsync` 必须等待工作和资源清理完成，宿主随后可退出。需要常驻或后台持续运行的插件不要实现此接口。示例默认保持常驻行为。
 
 ## SDK
 
